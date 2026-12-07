@@ -17,7 +17,7 @@ window.onload = async e => {
     let shareResults = [];
     let characterData = [];
     let fetchedData;
-    await fetch("https://raw.githubusercontent.com/cajunwildcat/The-GrandCypher/main/characters.json", { next: 43200 })
+    await fetch("https://raw.githubusercontent.com/cajunwildcat/The-GrandCypher/main/gbfdle-mins.json", { next: 43200 })
         .then(function (response) { return response.json(); })
         .then((response) => fetchedData = response);
 
@@ -38,7 +38,7 @@ window.onload = async e => {
     characterData = characterData.sort((a, b) => (a.pageName.localeCompare(b.pageName)));
     characterData.forEach(c => {
         if (!c.id) return;
-        let name = c.pageName.replace("&#039;", "'")
+        let name = c.pageName
         characters[name] = c;
         let metas = [c.id.toString()];
         c.jpname ? metas.push(c.jpname) : null;
@@ -92,7 +92,7 @@ window.onload = async e => {
             await fetch("./dailies.json", {next: 0})
             .then(function (response) { return response.json();})
             .then((response) => dailies = response);
-            target = characters[dailies[dateIndex]];
+            target = characters[normalizeCharacterName(dailies[dateIndex])];
             if (target === undefined) {
                 shareButton.disabled = true;
                 randomizeButton.disabled = true;
@@ -102,7 +102,7 @@ window.onload = async e => {
             }
 
             getDailyGuesses().forEach(g => {
-                guess(g.replace("&#039;", "'"), false, true);
+                guess(normalizeCharacterName(g), false, true);
             });
         }
         else {
@@ -308,6 +308,10 @@ ${shareResults.map(r => r.join("")).join("\n")}`;
             });
         }
     }
+}
+
+function normalizeCharacterName(name) {
+    return name?.replace(/&amp;#0*39;|&#0*39;|&amp;/g, match => match === "&amp;" ? "&" : "'");
 }
 
 function setTargetUnknowns() {

@@ -2,14 +2,16 @@ import { readFileSync, writeFileSync } from 'fs';
 import fetch from 'node-fetch';
 
 const PAST_CHARACTERS_PATH = 'dailies.json';
-const POSSIBLE_CHARACTERS_URL = 'https://raw.githubusercontent.com/cajunwildcat/The-GrandCypher/main/characters.json';
+const POSSIBLE_CHARACTERS_URL = 'https://raw.githubusercontent.com/cajunwildcat/The-GrandCypher/main/gbfdle-mins.json';
 
 const shuffle = arr => arr.sort(() => Math.random() - 0.5);
 
 (async () => {
     // Load past characters
     const pastData = JSON.parse(readFileSync(PAST_CHARACTERS_PATH, 'utf-8'));
-    const pastUsed = new Set(Object.values(pastData));
+    const pastUsed = new Set(Object.values(pastData).map(name =>
+        name.replace(/&amp;#0*39;|&#0*39;|&amp;/g, match => match === '&amp;' ? '&' : "'")
+    ));
 
     // Fetch all possible characters
     const res = await fetch(POSSIBLE_CHARACTERS_URL);
